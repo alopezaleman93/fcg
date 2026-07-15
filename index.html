@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="es-PY">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fight Center Gym · Sistema de Reservas (Demo)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#17140f;
+    --ink-2:#211c14;
+    --canvas:#ece4d3;
+    --canvas-2:#e2d8c2;
+    --red:#c6242c;
+    --red-dark:#9c1c22;
+    --amber:#e3a73b;
+    --olive:#5a6440;
+    --rope:#fbf7ee;
+    --text-on-ink:#f3ede0;
+    --text-muted-ink:#b8ae98;
+    --text-on-canvas:#211c14;
+    --text-muted-canvas:#6b6152;
+
+    --display: 'Bebas Neue', sans-serif;
+    --body: 'Inter', sans-serif;
+    --mono: 'JetBrains Mono', monospace;
+  }
+
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto;}
+    *{animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important;}
+  }
+
+  body{
+    margin:0;
+    background:var(--canvas);
+    color:var(--text-on-canvas);
+    font-family:var(--body);
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  h1,h2,h3{
+    font-family:var(--display);
+    letter-spacing:0.01em;
+    line-height:0.95;
+    margin:0;
+    text-transform:uppercase;
+  }
+
+  a{color:inherit;}
+  button{font-family:inherit;}
+
+  .wrap{max-width:1180px; margin:0 auto; padding:0 24px;}
+
+  .eyebrow{
+    font-family:var(--mono);
+    font-size:12px;
+    font-weight:700;
+    letter-spacing:0.18em;
+    text-transform:uppercase;
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+  }
+  .eyebrow::before{
+    content:"";
+    width:18px; height:2px;
+    background:var(--red);
+    display:inline-block;
+  }
+
+  /* ---------- NAV ---------- */
+  nav{
+    position:sticky; top:0; z-index:40;
+    background:var(--ink);
+    border-bottom:3px solid var(--red);
+  }
+  .nav-inner{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:14px 24px;
+    max-width:1180px; margin:0 auto;
+  }
+  .brand{
+    display:flex; align-items:center; gap:10px;
+    color:var(--rope);
+    font-family:var(--display);
+    font-size:22px;
+    letter-spacing:0.03em;
+  }
+  .brand-mark{
+    width:34px; height:34px;
+    background:var(--red);
+    display:flex; align-items:center; justify-content:center;
+    font-family:var(--display);
+    font-size:16px;
+    color:var(--rope);
+    flex-shrink:0;
+  }
+  .demo-pill{
+    font-family:var(--mono);
+    font-size:11px;
+    font-weight:600;
+    letter-spacing:0.1em;
+    color:var(--ink);
+    background:var(--amber);
+    padding:6px 12px;
+    text-transform:uppercase;
+    white-space:nowrap;
+  }
+
+  /* ---------- HERO ---------- */
+  header.hero{
+    background:
+      radial-gradient(ellipse at 85% -10%, rgba(198,36,44,0.35), transparent 55%),
+      var(--ink);
+    color:var(--text-on-ink);
+    padding:76px 0 64px;
+    position:relative;
+    overflow:hidden;
+  }
+  .hero-grid{
+    display:grid;
+    grid-template-columns:1.2fr 0.8fr;
+    gap:48px;
+    align-items:start;
+  }
+  .hero .eyebrow{color:var(--amber);}
+  .hero h1{
+    font-size:clamp(40px, 6vw, 74px);
+    color:var(--rope);
+    margin-top:16px;
+  }
+  .hero h1 em{
+    font-style:normal;
+    color:var(--red);
+  }
+  .hero p.lede{
+    font-size:17px;
+    color:var(--text-muted-ink);
+    max-width:52ch;
+    margin-top:22px;
+  }
+  .hero-ctas{
+    display:flex; gap:14px; margin-top:32px; flex-wrap:wrap;
+  }
+  .btn{
+    font-family:var(--mono);
+    font-weight:700;
+    font-size:13px;
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    padding:14px 24px;
+    border:2px solid transparent;
+    cursor:pointer;
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    transition:transform 0.15s ease, background 0.15s ease, color 0.15s ease;
+  }
+  .btn:focus-visible{outline:3px solid var(--amber); outline-offset:2px;}
+  .btn-primary{background:var(--red); color:var(--rope);}
+  .btn-primary:hover{background:var(--red-dark); transform:translateY(-1px);}
+  .btn-ghost{background:transparent; color:var(--rope); border-color:var(--rope);}
+  .btn-ghost:hover{background:var(--rope); color:var(--ink);}
+
+  /* Round timer widget */
+  .round-card{
+    background:var(--ink-2);
+    border:1px solid #3a3327;
+    padding:24px;
+    margin-top:8px;
+  }
+  .round-card .rc-top{
+    display:flex; justify-content:space-between; align-items:center;
+    font-family:var(--mono); font-size:12px; letter-spacing:0.12em;
+    color:var(--text-muted-ink); text-transform:uppercase;
+  }
+  .rc-dot{
+    width:8px; height:8px; border-radius:50%; background:var(--red);
+    display:inline-block; margin-right:6px;
+    animation:pulse 1.6s infinite ease-in-out;
+  }
+  @keyframes pulse{0%,100%{opacity:1;} 50%{opacity:0.35;}}
+  .round-label{
+    font-family:var(--mono); font-size:14px; font-weight:700;
+    color:var(--amber); letter-spacing:0.08em; margin-top:16px;
+  }
+  .round-time{
+    font-family:var(--mono); font-size:56px; font-weight:700;
+    color:var(--rope); margin-top:4px; letter-spacing:0.02em;
+  }
+  .round-caption{
+    font-size:13px; color:var(--text-muted-ink); margin-top:14px; line-height:1.5;
+  }
+
+  /* ---------- ROPE DIVIDER (signature element) ---------- */
+  .rope-divider{
+    background:var(--ink);
+    padding:26px 24px 34px;
+  }
+  .rope-track{
+    max-width:1180px; margin:0 auto;
+    position:relative;
+    height:34px;
+  }
+  .rope-line{
+    position:absolute; left:0; right:0;
+    height:5px; border-radius:3px;
+  }
+  .rope-line.r1{top:0; background:var(--red);}
+  .rope-line.r2{top:14px; background:var(--rope); opacity:0.85;}
+  .rope-line.r3{top:28px; background:var(--red);}
+  .rope-post{
+    position:absolute; top:-9px;
+    width:14px; height:52px;
+    background:#3a3327;
+    border-radius:2px;
+  }
+  .rope-post.left{left:0;}
+  .rope-post.right{right:0;}
+
+  /* ---------- SECTION SHELLS ---------- */
+  section{padding:80px 0;}
+  .section-head{
+    max-width:640px; margin-bottom:44px;
+  }
+  .section-head h2{
+    font-size:clamp(30px, 4vw, 46px);
+    margin-top:14px;
+  }
+  .section-head p{
+    margin-top:14px;
+    color:var(--text-muted-canvas);
+    font-size:16px;
+  }
+
+  /* ---------- DISCIPLINES ---------- */
+  .disc-grid{
+    display:grid;
+    grid-template-columns:repeat(4, 1fr);
+    gap:2px;
+    background:#c9bfa5;
+    border:2px solid #c9bfa5;
+  }
+  .disc-card{
+    background:var(--canvas);
+    padding:26px 20px;
+    display:flex; flex-direction:column; gap:14px;
+    min-height:190px;
+    transition:background 0.15s ease;
+  }
+  .disc-card:hover{background:var(--canvas-2);}
+  .disc-tag{
+    font-family:var(--mono); font-size:12px; font-weight:700;
+    color:var(--rope); background:var(--ink);
+    width:34px; height:34px;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .disc-card h3{
+    font-size:24px; text-transform:none; font-family:var(--body);
+    font-weight:800; letter-spacing:-0.01em;
+  }
+  .disc-card p{
+    font-size:13.5px; color:var(--text-muted-canvas); margin:0; flex-grow:1;
+  }
+  .disc-mode{
+    font-family:var(--mono); font-size:10.5px; font-weight:700;
+    letter-spacing:0.06em; text-transform:uppercase;
+    padding:5px 9px;
+    align-self:flex-start;
+  }
+  .disc-mode.limited{background:rgba(198,36,44,0.12); color:var(--red-dark);}
+  .disc-mode.open{background:rgba(90,100,64,0.14); color:var(--olive);}
+
+  /* ---------- DEMO / TABS ---------- */
+  .demo-section{background:var(--canvas-2);}
+  .corner-tabs{
+    display:flex; gap:12px; margin-bottom:36px; flex-wrap:wrap;
+  }
+  .corner-tab{
+    font-family:var(--mono); font-size:13px; font-weight:700;
+    letter-spacing:0.05em; text-transform:uppercase;
+    padding:14px 22px;
+    background:transparent;
+    border:2px solid var(--ink);
+    color:var(--ink);
+    cursor:pointer;
+    display:flex; align-items:center; gap:10px;
+  }
+  .corner-tab .corner-dot{
+    width:10px; height:10px; border-radius:50%;
+  }
+  .corner-tab.red .corner-dot{background:var(--red);}
+  .corner-tab.blue .corner-dot{background:var(--olive);}
+  .corner-tab[aria-selected="true"]{background:var(--ink); color:var(--rope);}
+  .corner-tab:focus-visible{outline:3px solid var(--amber); outline-offset:2px;}
+
+  .panel{display:none;}
+  .panel.active{display:block;}
+
+  /* Socio: phone frame */
+  .socio-layout{
+    display:grid;
+    grid-template-columns:340px 1fr;
+    gap:36px;
+    align-items:start;
+  }
+  .phone{
+    background:var(--ink);
+    border-radius:34px;
+    padding:14px;
+    box-shadow:0 24px 48px -20px rgba(23,20,15,0.4);
+  }
+  .phone-screen{
+    background:var(--canvas);
+    border-radius:22px;
+    padding:20px 18px 24px;
+    min-height:520px;
+  }
+  .phone-header{
+    display:flex; justify-content:space-between; align-items:flex-start;
+    margin-bottom:16px;
+  }
+  .phone-header .hi{font-size:15px; font-weight:700;}
+  .phone-header .sub{font-size:12px; color:var(--text-muted-canvas); margin-top:2px;}
+  .credits-card{
+    background:var(--ink); color:var(--rope);
+    padding:16px; margin-bottom:14px;
+  }
+  .credits-card .num{
+    font-family:var(--display); font-size:38px; line-height:1; color:var(--rope);
+  }
+  .credits-card .lbl{
+    font-family:var(--mono); font-size:11px; letter-spacing:0.06em;
+    color:var(--text-muted-ink); text-transform:uppercase; margin-top:6px;
+  }
+  .plan-alert{
+    margin-top:12px;
+    background:rgba(227,167,59,0.18);
+    border-left:3px solid var(--amber);
+    padding:8px 10px;
+    font-size:12px; color:#8a6113; font-weight:600;
+  }
+  .day-label{
+    font-family:var(--mono); font-size:11px; font-weight:700;
+    letter-spacing:0.08em; text-transform:uppercase;
+    color:var(--text-muted-canvas); margin:18px 0 10px;
+  }
+  .class-row{
+    display:flex; align-items:center; justify-content:space-between;
+    gap:10px;
+    padding:12px 0;
+    border-bottom:1px solid #d9cfb8;
+  }
+  .class-row:last-child{border-bottom:none;}
+  .class-info .time{font-family:var(--mono); font-size:12px; font-weight:700; color:var(--red-dark);}
+  .class-info .name{font-size:14.5px; font-weight:700; margin-top:2px;}
+  .class-info .spots{font-size:11.5px; margin-top:2px; font-family:var(--mono);}
+  .spots.ok{color:var(--olive);}
+  .spots.low{color:#8a6113;}
+  .spots.full{color:var(--red-dark);}
+  .mini-btn{
+    font-family:var(--mono); font-size:11px; font-weight:700;
+    letter-spacing:0.03em; text-transform:uppercase;
+    padding:9px 12px; border:2px solid var(--ink);
+    background:transparent; color:var(--ink);
+    cursor:pointer; white-space:nowrap; flex-shrink:0;
+  }
+  .mini-btn.primary{background:var(--red); border-color:var(--red); color:var(--rope);}
+  .mini-btn.booked{background:var(--ink); border-color:var(--ink); color:var(--rope);}
+  .mini-btn.wait{background:var(--amber); border-color:var(--amber); color:var(--ink);}
+  .mini-btn.open{background:rgba(90,100,64,0.14); border-color:var(--olive); color:var(--olive); cursor:default;}
+  .mini-btn:focus-visible{outline:3px solid var(--amber); outline-offset:2px;}
+
+  .socio-side{padding-top:6px;}
+  .socio-side h3{
+    font-size:26px; text-transform:none; font-family:var(--body); font-weight:800;
+    margin-bottom:12px;
+  }
+  .socio-side p{color:var(--text-muted-canvas); font-size:15px; max-width:44ch;}
+  .feature-list{list-style:none; margin:24px 0 0; padding:0; display:grid; gap:14px;}
+  .feature-list li{
+    display:flex; gap:12px; align-items:flex-start;
+    font-size:14px;
+  }
+  .feature-list .fmark{
+    width:22px; height:22px; background:var(--red); flex-shrink:0; margin-top:2px;
+  }
+
+  /* Admin dashboard */
+  .admin-grid{
+    display:grid;
+    grid-template-columns:repeat(3, 1fr);
+    gap:2px;
+    background:#c9bfa5;
+    border:2px solid #c9bfa5;
+    margin-bottom:24px;
+  }
+  .stat-card{
+    background:var(--ink); color:var(--rope);
+    padding:22px 20px;
+  }
+  .stat-card .stat-lbl{
+    font-family:var(--mono); font-size:11px; letter-spacing:0.06em;
+    color:var(--text-muted-ink); text-transform:uppercase;
+  }
+  .stat-card .stat-val{
+    font-family:var(--display); font-size:30px; margin-top:8px; color:var(--rope);
+  }
+  .admin-panels{
+    display:grid;
+    grid-template-columns:1.1fr 1fr;
+    gap:2px;
+    background:#c9bfa5;
+    border:2px solid #c9bfa5;
+  }
+  .admin-card{background:var(--canvas); padding:24px;}
+  .admin-card h4{
+    font-family:var(--body); text-transform:none; font-size:16px; font-weight:800;
+    display:flex; align-items:center; gap:8px; margin-bottom:16px;
+  }
+  .live-dot{
+    width:8px; height:8px; border-radius:50%; background:var(--olive);
+    animation:pulse 1.6s infinite ease-in-out;
+  }
+  .attend-row{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:9px 0; border-bottom:1px solid #d9cfb8; font-size:13.5px;
+  }
+  .attend-row:last-child{border-bottom:none;}
+  .attend-check{
+    display:flex; align-items:center; gap:8px; cursor:pointer;
+  }
+  .attend-check input{width:16px; height:16px; accent-color:var(--red);}
+  .attend-count{
+    font-family:var(--mono); font-size:12px; color:var(--text-muted-canvas); margin-top:12px;
+  }
+  .bar-row{margin-bottom:14px;}
+  .bar-row .bar-top{
+    display:flex; justify-content:space-between; font-size:12.5px; margin-bottom:5px;
+  }
+  .bar-track{background:#d9cfb8; height:8px;}
+  .bar-fill{background:var(--red); height:8px; transition:width 0.4s ease;}
+  .alert-row{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:9px 0; border-bottom:1px solid #d9cfb8; font-size:13px;
+  }
+  .alert-row:last-child{border-bottom:none;}
+  .alert-badge{
+    font-family:var(--mono); font-size:10.5px; font-weight:700;
+    padding:4px 8px; text-transform:uppercase;
+  }
+  .alert-badge.urgent{background:rgba(198,36,44,0.14); color:var(--red-dark);}
+  .alert-badge.soon{background:rgba(227,167,59,0.22); color:#8a6113;}
+
+  /* ---------- CLOSING CTA ---------- */
+  .closing{
+    background:var(--ink); color:var(--text-on-ink);
+    text-align:center;
+    padding:96px 0;
+  }
+  .closing .eyebrow{color:var(--amber); justify-content:center;}
+  .closing .eyebrow::before{display:none;}
+  .closing h2{
+    color:var(--rope); font-size:clamp(30px, 4.4vw, 50px);
+    margin:16px auto 0; max-width:16ch;
+  }
+  .closing p{
+    color:var(--text-muted-ink); max-width:52ch; margin:20px auto 0; font-size:16px;
+  }
+  .closing .hero-ctas{justify-content:center; margin-top:32px;}
+
+  footer{
+    background:var(--ink); border-top:1px solid #3a3327;
+    padding:24px; text-align:center;
+    font-family:var(--mono); font-size:11.5px; letter-spacing:0.04em;
+    color:var(--text-muted-ink); text-transform:uppercase;
+  }
+
+  @media (max-width:900px){
+    .hero-grid{grid-template-columns:1fr;}
+    .disc-grid{grid-template-columns:repeat(2,1fr);}
+    .socio-layout{grid-template-columns:1fr;}
+    .admin-grid{grid-template-columns:1fr;}
+    .admin-panels{grid-template-columns:1fr;}
+  }
+  @media (max-width:520px){
+    .disc-grid{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <div class="brand"><span class="brand-mark">FC</span>FIGHT CENTER GYM</div>
+    <span class="demo-pill">Demo · Sistema de reservas</span>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="eyebrow">Demo interactiva para Fight Center Gym</span>
+      <h1>Tu gym pelea<br>por cupos.<br><em>Nosotros los ordenamos.</em></h1>
+      <p class="lede">Un sistema de reservas y gestión de clases pensado para gimnasios de alta demanda: tus socios reservan su lugar desde el celular, vos controlás cupos, vencimientos y qué disciplina rinde más — todo en un solo lugar.</p>
+      <div class="hero-ctas">
+        <button class="btn btn-primary" onclick="document.getElementById('demo').scrollIntoView()">Probar la demo</button>
+        <button class="btn btn-ghost" onclick="document.getElementById('cta').scrollIntoView()">Quiero esto para mi gym</button>
+      </div>
+    </div>
+    <div class="round-card">
+      <div class="rc-top"><span><span class="rc-dot"></span>Reloj de clase</span><span id="roundState">En vivo</span></div>
+      <div class="round-label" id="roundLabel">RONDA 1</div>
+      <div class="round-time" id="roundTime">03:00</div>
+      <div class="round-caption">Así de preciso corre tu horario: cada clase con su hora, su cupo y su cuenta regresiva. Nada se pisa.</div>
+    </div>
+  </div>
+</header>
+
+<div class="rope-divider">
+  <div class="rope-track">
+    <div class="rope-post left"></div>
+    <div class="rope-post right"></div>
+    <div class="rope-line r1"></div>
+    <div class="rope-line r2"></div>
+    <div class="rope-line r3"></div>
+  </div>
+</div>
+
+<section id="disciplinas">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">8 disciplinas, una sola app</span>
+      <h2>Cada clase, su ficha, su cupo.</h2>
+      <p>Musculación queda con acceso libre. El resto son clases con cupo limitado por espacio, equipo o instructor — y ahí es donde el sistema evita el desborde.</p>
+    </div>
+    <div class="disc-grid">
+      <div class="disc-card">
+        <span class="disc-tag">01</span>
+        <h3>Musculación</h3>
+        <p>Sala libre, a tu ritmo, sin turno fijo.</p>
+        <span class="disc-mode open">Acceso libre</span>
+      </div>
+      <div class="disc-card">
+        <span class="disc-tag">02</span>
+        <h3>Funcional</h3>
+        <p>Circuitos de alta intensidad, cupo por estación.</p>
+        <span class="disc-mode limited">Cupo limitado</span>
+      </div>
+      <div class="disc-card">
+        <span class="disc-tag">03</span>
+        <h3>Fit Dance</h3>
+        <p>Cardio con coreografía, cupo por espacio en sala.</p>
+        <span class="disc-mode limited">Cupo limitado</span>
+      </div>
+      <div class="disc-card">
+        <span class="disc-tag">04</span>
+        <h3>Kick Boxing</h3>
+        <p>Técnica y potencia, cupo por pareja de trabajo.</p>
+        <span class="disc-mode limited">Cupo limitado</span>
+      </div>
+      <div class="disc-card">
+        <span class="disc-tag">05</span>
+        <h3>Muaythai</h3>
+        <p>El arte de las ocho extremidades, cupo por ring.</p>
+        <span class="disc-mode limited">Cupo limitado</span>
+      </div>
+      <div class="disc-card">
+        <span class="disc-tag">06</span>
+        <h3>Boxeo</h3>
+        <p>Guardia, golpeo y saco, cupo por puesto.</p>
+        <span class="disc-mode limited">Cupo limitado</span>
+      </div>
+      <div class="disc-card">
+        <span class="disc-tag">07</span>
+        <h3>Krav Maga</h3>
+        <p>Defensa personal real, cupo por instructor.</p>
+        <span class="disc-mode limited">Cupo limitado</span>
+      </div>
+      <div class="disc-card">
+        <span class="disc-tag">08</span>
+        <h3>Spinning</h3>
+        <p>Cardio en bici, cupo por bicicleta disponible.</p>
+        <span class="disc-mode limited">Cupo limitado</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="rope-divider">
+  <div class="rope-track">
+    <div class="rope-post left"></div>
+    <div class="rope-post right"></div>
+    <div class="rope-line r1"></div>
+    <div class="rope-line r2"></div>
+    <div class="rope-line r3"></div>
+  </div>
+</div>
+
+<section id="demo" class="demo-section">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">Probalo vos mismo</span>
+      <h2>Así se ve por dentro.</h2>
+      <p>Reservá una clase del lado del socio y mirá cómo se actualiza en tiempo real del lado del administrador. Es una simulación, pero el comportamiento es el real.</p>
+    </div>
+
+    <div class="corner-tabs" role="tablist">
+      <button class="corner-tab red" role="tab" id="tab-socio" aria-selected="true" aria-controls="panel-socio" onclick="switchTab('socio')">
+        <span class="corner-dot"></span>Rincón del socio
+      </button>
+      <button class="corner-tab blue" role="tab" id="tab-admin" aria-selected="false" aria-controls="panel-admin" onclick="switchTab('admin')">
+        <span class="corner-dot"></span>Rincón del administrador
+      </button>
+    </div>
+
+    <div class="panel active" id="panel-socio" role="tabpanel" aria-labelledby="tab-socio">
+      <div class="socio-layout">
+        <div class="phone">
+          <div class="phone-screen">
+            <div class="phone-header">
+              <div>
+                <div class="hi">Hola, Ariel</div>
+                <div class="sub">Miércoles 15 de julio</div>
+              </div>
+            </div>
+            <div class="credits-card">
+              <div class="num" id="creditsNum">6</div>
+              <div class="lbl">Clases disponibles · Plan Full</div>
+              <div class="plan-alert">⚠ Tu plan vence en 3 días</div>
+            </div>
+            <div class="day-label">Horario de hoy</div>
+            <div id="scheduleList"></div>
+          </div>
+        </div>
+        <div class="socio-side">
+          <h3>Reservar es un toque. Cancelar, también.</h3>
+          <p>El socio ve exactamente cuántos cupos quedan por clase. Si se llena, no se queda afuera: entra directo en lista de espera y se avisa si se libera un lugar.</p>
+          <ul class="feature-list">
+            <li><span class="fmark"></span>Créditos del plan visibles siempre, sin llamar a preguntar.</li>
+            <li><span class="fmark"></span>Alerta automática de vencimiento antes de que se corte el acceso.</li>
+            <li><span class="fmark"></span>Lista de espera automática cuando una clase se completa.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" id="panel-admin" role="tabpanel" aria-labelledby="tab-admin">
+      <div class="admin-grid">
+        <div class="stat-card">
+          <div class="stat-lbl">Clase con más ocupación hoy</div>
+          <div class="stat-val" id="statPopular">—</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-lbl">Reservas totales de hoy</div>
+          <div class="stat-val" id="statTotal">—</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-lbl">Socios con cuota por vencer</div>
+          <div class="stat-val">3</div>
+        </div>
+      </div>
+
+      <div class="admin-panels">
+        <div class="admin-card">
+          <h4><span class="live-dot"></span>Asistencia — Kick Boxing 18:00</h4>
+          <div id="attendList"></div>
+          <div class="attend-count" id="attendCount"></div>
+        </div>
+        <div class="admin-card">
+          <h4>Ocupación por disciplina</h4>
+          <div id="barList"></div>
+        </div>
+      </div>
+
+      <div class="admin-panels" style="margin-top:2px;">
+        <div class="admin-card" style="grid-column: 1 / -1;">
+          <h4>Vencimientos próximos</h4>
+          <div class="alert-row"><span>María Benítez — Plan Full</span><span class="alert-badge urgent">Vence en 2 días</span></div>
+          <div class="alert-row"><span>Ariel Duarte — Plan Full</span><span class="alert-badge urgent">Vence en 3 días</span></div>
+          <div class="alert-row"><span>Lucía Ayala — Plan 3x semana</span><span class="alert-badge soon">Vence en 5 días</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="rope-divider">
+  <div class="rope-track">
+    <div class="rope-post left"></div>
+    <div class="rope-post right"></div>
+    <div class="rope-line r1"></div>
+    <div class="rope-line r2"></div>
+    <div class="rope-line r3"></div>
+  </div>
+</div>
+
+<section id="cta" class="closing">
+  <div class="wrap">
+    <span class="eyebrow">¿Y si tu gym ya tuviera esto?</span>
+    <h2>Esto es una demo. La versión real se conecta a tus socios de verdad.</h2>
+    <p>Horarios reales, base de socios real, tu forma de cobrar. Si esta lógica te convence, el siguiente paso es armar la versión conectada a los datos de Fight Center Gym.</p>
+    <div class="hero-ctas">
+      <button class="btn btn-primary">Hablemos de tu proyecto</button>
+    </div>
+  </div>
+</section>
+
+<footer>Demo desarrollada para Fight Center Gym — Sistema de reservas y gestión de clases</footer>
+
+<script>
+  // ---------- Round timer ----------
+  (function(){
+    let seconds = 180; // 3:00 round
+    let resting = false;
+    const labelEl = document.getElementById('roundLabel');
+    const timeEl = document.getElementById('roundTime');
+    function tick(){
+      const m = Math.floor(seconds/60).toString().padStart(2,'0');
+      const s = (seconds%60).toString().padStart(2,'0');
+      timeEl.textContent = m + ':' + s;
+      if(seconds<=0){
+        resting = !resting;
+        seconds = resting ? 60 : 180;
+        labelEl.textContent = resting ? 'DESCANSO' : 'RONDA 1';
+      } else {
+        seconds--;
+      }
+    }
+    tick();
+    setInterval(tick, 1000);
+  })();
+
+  // ---------- Tabs ----------
+  function switchTab(which){
+    const socioTab = document.getElementById('tab-socio');
+    const adminTab = document.getElementById('tab-admin');
+    const socioPanel = document.getElementById('panel-socio');
+    const adminPanel = document.getElementById('panel-admin');
+    const isSocio = which === 'socio';
+    socioTab.setAttribute('aria-selected', isSocio);
+    adminTab.setAttribute('aria-selected', !isSocio);
+    socioPanel.classList.toggle('active', isSocio);
+    adminPanel.classList.toggle('active', !isSocio);
+    if(!isSocio) renderAdmin();
+  }
+
+  // ---------- Class data ----------
+  const classes = [
+    {id:'c1', time:'06:00', name:'Musculación', libre:true},
+    {id:'c2', time:'07:00', name:'Spinning', cap:15, booked:13},
+    {id:'c3', time:'08:00', name:'Funcional', cap:12, booked:12},
+    {id:'c4', time:'17:30', name:'Fit Dance', cap:20, booked:9},
+    {id:'c5', time:'18:00', name:'Kick Boxing', cap:15, booked:14},
+    {id:'c6', time:'19:00', name:'Muaythai', cap:15, booked:8},
+    {id:'c7', time:'20:00', name:'Boxeo', cap:12, booked:5},
+    {id:'c8', time:'20:00', name:'Krav Maga', cap:10, booked:10},
+  ];
+  let credits = 6;
+  const myBookings = new Set();
+  const myWaitlist = new Set();
+
+  function renderSchedule(){
+    const list = document.getElementById('scheduleList');
+    list.innerHTML = '';
+    classes.forEach(c => {
+      const row = document.createElement('div');
+      row.className = 'class-row';
+
+      const info = document.createElement('div');
+      info.className = 'class-info';
+
+      if(c.libre){
+        info.innerHTML = `<div class="time">${c.time}</div><div class="name">${c.name}</div><div class="spots ok">Acceso libre</div>`;
+        row.appendChild(info);
+        const btn = document.createElement('button');
+        btn.className = 'mini-btn open';
+        btn.textContent = 'Sin reserva';
+        btn.disabled = true;
+        row.appendChild(btn);
+        list.appendChild(row);
+        return;
+      }
+
+      const left = c.cap - c.booked;
+      let spotsClass = 'ok', spotsText = `${left} cupos libres`;
+      if(left <= 0){ spotsClass='full'; spotsText='Completo'; }
+      else if(left <= 2){ spotsClass='low'; spotsText=`${left} cupos libres`; }
+
+      info.innerHTML = `<div class="time">${c.time}</div><div class="name">${c.name}</div><div class="spots ${spotsClass}">${c.booked}/${c.cap} · ${spotsText}</div>`;
+      row.appendChild(info);
+
+      const btn = document.createElement('button');
+      btn.className = 'mini-btn';
+
+      if(myBookings.has(c.id)){
+        btn.classList.add('booked');
+        btn.textContent = 'Reservado ✕';
+        btn.onclick = () => {
+          c.booked--; credits++;
+          myBookings.delete(c.id);
+          renderSchedule();
+        };
+      } else if(left > 0){
+        btn.classList.add('primary');
+        btn.textContent = credits > 0 ? 'Reservar' : 'Sin créditos';
+        btn.disabled = credits <= 0;
+        btn.onclick = () => {
+          if(credits <= 0) return;
+          c.booked++; credits--;
+          myBookings.add(c.id);
+          renderSchedule();
+        };
+      } else if(myWaitlist.has(c.id)){
+        btn.classList.add('wait');
+        btn.textContent = 'En lista ✕';
+        btn.onclick = () => {
+          myWaitlist.delete(c.id);
+          renderSchedule();
+        };
+      } else {
+        btn.classList.add('wait');
+        btn.textContent = 'Lista de espera';
+        btn.onclick = () => {
+          myWaitlist.add(c.id);
+          renderSchedule();
+        };
+      }
+      row.appendChild(btn);
+      list.appendChild(row);
+    });
+    document.getElementById('creditsNum').textContent = credits;
+  }
+
+  // ---------- Admin ----------
+  const attendees = ['Sofía Mendoza','Diego Ríos','Camila Fretes','Iván Ortiz','Belén Cáceres','Gustavo Paredes'];
+  const attendState = attendees.map(() => false);
+
+  function renderAttendance(){
+    const wrap = document.getElementById('attendList');
+    wrap.innerHTML = '';
+    attendees.forEach((name, i) => {
+      const row = document.createElement('div');
+      row.className = 'attend-row';
+      const label = document.createElement('label');
+      label.className = 'attend-check';
+      label.innerHTML = `<input type="checkbox" ${attendState[i] ? 'checked' : ''}> ${name}`;
+      label.querySelector('input').addEventListener('change', (e) => {
+        attendState[i] = e.target.checked;
+        renderAttendance();
+      });
+      row.appendChild(label);
+      wrap.appendChild(row);
+    });
+    const present = attendState.filter(Boolean).length;
+    document.getElementById('attendCount').textContent = `${present}/${attendees.length} marcados presentes`;
+  }
+
+  function renderAdmin(){
+    const bookable = classes.filter(c => !c.libre);
+    const withPct = bookable.map(c => ({...c, pct: Math.round((c.booked/c.cap)*100)}));
+    withPct.sort((a,b) => b.pct - a.pct);
+
+    document.getElementById('statPopular').textContent = withPct[0].name;
+    document.getElementById('statTotal').textContent = bookable.reduce((sum,c) => sum + c.booked, 0);
+
+    const barWrap = document.getElementById('barList');
+    barWrap.innerHTML = '';
+    withPct.forEach(c => {
+      const row = document.createElement('div');
+      row.className = 'bar-row';
+      row.innerHTML = `
+        <div class="bar-top"><span>${c.name} · ${c.time}</span><span>${c.pct}%</span></div>
+        <div class="bar-track"><div class="bar-fill" style="width:${c.pct}%"></div></div>
+      `;
+      barWrap.appendChild(row);
+    });
+
+    renderAttendance();
+  }
+
+  renderSchedule();
+  renderAdmin();
+</script>
+
+</body>
+</html>
